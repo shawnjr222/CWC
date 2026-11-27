@@ -335,3 +335,18 @@ html { scrollbar-color: #b9b7b1 transparent; scrollbar-width: thin; }
 html:not(.ready) .work, html:not(.ready) footer { visibility: hidden; opacity: 0; }
 /* until the story has built the page is short, which would make the project images look "near" and load at once; a tall placeholder keeps them lazy */
 html:not(.ready) #story { min-height: 30000px; }
+
+/* About opens smoothly: the backdrop fades and softens in, and the card rises a beat later on a long ease,
+   with its text already on it. Closing keeps the existing drop-then-clear exit. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes aboutVeilIn { from { opacity: 0; -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px); } }
+  @keyframes aboutCardIn { from { opacity: 0; transform: translateY(36px) scale(0.965); } }
+  .about[open]::backdrop { animation: aboutVeilIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .about[open] .about-panel { animation: aboutCardIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both; }
+  /* the exit stays as it was: the card drops first, then the backdrop clears */
+  .about.closing .about-panel { animation: sink 0.45s cubic-bezier(0.55, 0, 0.35, 1) forwards; }
+  .about.closing::backdrop { animation: veilOut 0.45s ease 0.45s forwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about[open] .about-panel { animation: veilIn 0.2s ease both; }
+}
